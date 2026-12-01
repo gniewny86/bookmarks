@@ -15,7 +15,7 @@ export default function PhotoSection({ title, photos, searching, onOpen }) {
         <ul className="gallery-grid" aria-label={`${title} photos grouped by date`}>
           {groups.map((group, groupIndex) => {
             const { photo, index } = group.photos[0]
-            const locations = [...new Set(group.photos.map((item) => item.photo.location).filter(Boolean))].join(' / ')
+            const locations = [...new Set(group.photos.map((item) => item.photo.locationName).filter(Boolean))].join(' / ')
             const count = group.photos.length
             return (
               <li key={group.date}>

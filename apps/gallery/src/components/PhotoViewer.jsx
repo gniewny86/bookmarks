@@ -61,7 +61,7 @@ export default function PhotoViewer({ photos, index, onChange, onClose }) {
             key={photo.id}
             className="gallery-viewer__image"
             src={photo.imageUrl}
-            alt={`${photo.location} — ${photo.date}`}
+            alt={[photo.date, photo.locationName].filter(Boolean).join(' ')}
             onError={(event) => {
               const image = event.currentTarget
               if (image.src !== photo.thumbnailUrl) image.src = photo.thumbnailUrl
@@ -79,7 +79,7 @@ export default function PhotoViewer({ photos, index, onChange, onClose }) {
         </button>
       </div>
       <div id="gallery-viewer-caption" className="gallery-viewer__caption" aria-live="polite">
-        <strong>{photo.location}</strong>
+        {photo.locationName && <strong>{photo.locationName}</strong>}
         <time dateTime={photo.date}>{photo.date}</time>
       </div>
     </dialog>

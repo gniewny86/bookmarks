@@ -31,7 +31,7 @@ export default function GalleryPage() {
 
   const query = searchQuery.trim().toLowerCase()
   const visiblePhotos = photos.filter((photo) =>
-    `${photo.date} ${photo.location}`.toLowerCase().includes(query),
+    `${photo.date} ${photo.locationName} ${photo.locationSlug ?? ''}`.toLowerCase().includes(query),
   )
   const selectedPhotos = selection
     ? visiblePhotos.filter((photo) => photo.source === selection.source)

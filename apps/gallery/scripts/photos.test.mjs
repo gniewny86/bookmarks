@@ -14,10 +14,12 @@ test('groups by date and retains viewer indices across groups', () => {
 })
 
 test('location comes from the filename, with a fallback', () => {
-  assert.equal(locationFromFilename('fb_backup_2026-05-03_01_skalni-mesto-adrspach.avif'), 'Skalni Mesto Adrspach')
+  assert.equal(locationFromFilename('fb_backup_2026-05-03_01_skalni-mesto-adrspach.avif'), 'Skalne Miasto, Adršpach')
   assert.equal(locationFromFilename('fb_backup_2026-06-18_01.jpg'), '')
   assert.equal(locationFromFilename('ig_backup_2026-06-18_01.jpg'), '')
-  assert.equal(locationFromFilename('ig_backup_2026-06-18_01_new-york.jpg'), 'New York')
+  assert.equal(locationFromFilename('ig_backup_2026-06-18_01_new-york.jpg'), 'Nowy Jork')
+  assert.equal(locationFromFilename('fb_backup_2026-01-01_01_philadelphia.jpg'), 'Filadelfia')
+  assert.equal(locationFromFilename('fb_backup_2026-01-01_01_jezioro-goczalkowickie.jpg'), 'Jezioro Goczałkowickie')
 })
 
 const photo = (date, sequence) => {
@@ -40,6 +42,13 @@ test('only Facebook, newest days first and tagged-first sequence retained', () =
 test('rejects invalid manifest and paths outside the public Facebook directory', () => {
   assert.throws(() => facebookPhotos({}))
   assert.throws(() => facebookPhotos({ photos: [{ ...photo('2026-01-01', 1), image: 'https://example.com/photo.jpg' }] }))
+})
+
+test('prefers explicit locationName to a name derived from a filename', () => {
+  const [result] = facebookPhotos({ photos: [{
+    ...photo('2026-01-01', 1), locationName: 'Pełna polska nazwa',
+  }] })
+  assert.equal(result.locationName, 'Pełna polska nazwa')
 })
 
 const localIndex = new URL('../../../../gallery-hosting/index.json', import.meta.url)

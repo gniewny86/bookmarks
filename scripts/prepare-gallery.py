@@ -13,6 +13,9 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
+LOCATION_NAMES = json.loads(
+    (ROOT / "apps/gallery/src/lib/location-names.json").read_text()
+)
 PATTERN = re.compile(
     r"^(ig|fb)_backup_(\d{4}-\d{2}-\d{2})_(\d+)(?:_(.+))?\.(jpg|jpeg|avif|png)$"
 )
@@ -46,6 +49,10 @@ def main():
                 "dateKind": "post" if source == "ig" else "export-event",
                 "sequence": int(match[3]),
                 "locationSlug": match[4],
+                "locationName": (
+                    LOCATION_NAMES.get(match[4], match[4].replace("-", " ").title())
+                    if match[4] else None
+                ),
                 "filename": path.name,
                 "image": f"images/{source}/{path.name}",
                 "thumbnail": f"thumbnails/{source}/{path.stem}.jpg",

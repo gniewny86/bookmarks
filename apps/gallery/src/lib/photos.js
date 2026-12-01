@@ -12,7 +12,8 @@ export function groupPhotosByDate(photos) {
 export function locationFromFilename(filename) {
   const match = /^(?:fb|ig)_backup_\d{4}-\d{2}-\d{2}_\d+_(.+)\.[a-z0-9]+$/i.exec(filename)
   if (!match) return ''
-  return match[1].replaceAll('-', ' ').replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
+  return locationNames[match[1]] ??
+    match[1].replaceAll('-', ' ').replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
 }
 
 export function facebookPhotos(manifest) {
@@ -41,7 +42,9 @@ function sourcePhotos(manifest, source, prefix) {
 
       return {
         ...photo,
-        location: locationFromFilename(photo.filename),
+        locationName: typeof photo.locationName === 'string'
+          ? photo.locationName.trim()
+          : locationFromFilename(photo.filename),
         imageUrl: new URL(photo.image, ASSET_BASE).href,
         thumbnailUrl: new URL(photo.thumbnail, ASSET_BASE).href,
       }
@@ -55,3 +58,4 @@ export async function getGalleryPhotos(signal) {
   const manifest = await response.json()
   return [...facebookPhotos(manifest), ...instagramPhotos(manifest)]
 }
+import locationNames from './location-names.json' with { type: 'json' }

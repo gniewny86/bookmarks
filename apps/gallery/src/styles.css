@@ -127,7 +127,7 @@
   border: none;
   border-radius: var(--radius-lg);
   padding: 1rem;
-  background: #111827;
+  background: transparent;
   color: var(--color-white);
 }
 
@@ -163,14 +163,16 @@
   width: 3rem;
   height: 3rem;
   color: var(--color-white);
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-full);
-  font-size: 2rem;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
   line-height: 1;
 }
 
 .gallery-viewer__control:hover {
-  background: rgba(255, 255, 255, 0.2);
+  color: var(--color-gray-300);
 }
 
 .gallery-viewer__control:disabled {

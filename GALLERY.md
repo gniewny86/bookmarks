@@ -8,7 +8,48 @@ the per-day sequence. It does not need a Firestore collection in this iteration.
 The grid has six columns (one on small screens), with one photo stack per day
 and a photo-count badge. Clicking a stack opens its first photo in a
 native modal dialog with the original photo, previous/next controls, arrow-key
-navigation, and Escape to close. Location labels come from filenames.
+navigation, and Escape to close. Location labels use the `locationName` field;
+`locationSlug` remains the stable filename-safe identifier. Polish names are
+maintained in `apps/gallery/src/lib/location-names.json`. For older hosted
+indices without `locationName`, the app uses that dictionary as a fallback.
+
+Update the external local asset index without deploying:
+
+```sh
+python3 scripts/update-gallery-locations.py
+```
+
+## Zasady dla kolejnych zmian i importów
+
+- Przed pracą nad Gallery przeczytaj ten plik i stosuj poniższe zasady.
+- Każde zdjęcie w indeksie ma osobne pola `locationSlug` i `locationName`.
+  Slug służy do identyfikacji i nazw plików; nie jest nazwą do wyświetlania.
+- `locationName` to pełna nazwa z polskimi znakami oraz polskim odpowiednikiem
+  geograficznym, gdy istnieje, np. `jezioro-goczalkowickie` →
+  `Jezioro Goczałkowickie`, `philadelphia` → `Filadelfia`,
+  `new-york` → `Nowy Jork`. Nie zmieniaj przy tym slugów ani nazw plików.
+- Przy nowych lokalizacjach najpierw uzupełnij
+  `apps/gallery/src/lib/location-names.json`, a następnie uruchom
+  `python3 scripts/update-gallery-locations.py`. Generator nowych paczek również
+  korzysta z tego słownika. Nie zgaduj niepewnych lokalizacji.
+- Pod albumami i w podglądzie zdjęć wyświetlaj `locationName`. Wyszukiwanie
+  powinno uwzględniać pełną nazwę, datę i slug.
+- Przy braku lokalizacji zapisuj `locationName: null` i pokazuj samą datę,
+  bez tekstu „Unknown location”.
+- Podpis albumu ma format `YYYY-MM-DD Lokalizacja`. Jeden dzień to jeden stos
+  zdjęć; zdjęcia z tagiem lokalizacji są pierwsze w kolejności danego dnia.
+- Facebook jest nad Instagramem. Na desktopie pokazuj sześć stosów w rzędzie,
+  na mobile (do 640 px) jeden.
+- Nagłówek korzysta ze wspólnego `PageHeader`. W wyborze aplikacji Gallery
+  znajduje się nad Passwords.
+- Podgląd ma tylko czarny overlay, bez niebieskiego panelu. Strzałki i „×”
+  nie mają tła, a ich rozmiar wynosi `3rem` (1,5 raza pierwotnego rozmiaru).
+- Zdjęcia, miniatury i indeks pozostają poza repozytorium w
+  `../gallery-hosting/`. Aplikacja pobiera je wyłącznie z Firebase Hosting.
+  Nie dodawaj tych plików do repozytorium ani do `docs/`.
+- Nie wykonuj `git push` ani publikacji bez uprzedniej, wyraźnej zgody
+  użytkownika. Lokalny build nie oznacza zgody na publikację.
+- Przed publikacją uruchom testy Gallery, lint i build opisane poniżej.
 
 ## Asset preparation (macOS)
 
