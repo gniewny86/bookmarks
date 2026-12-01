@@ -1,0 +1,24 @@
+{
+  "hosting": {
+    "site": "bookmarks-cce91-gallery",
+    "public": "../gallery-hosting",
+    "ignore": ["firebase.gallery.json", "**/.*", "**/node_modules/**"],
+    "headers": [
+      {
+        "source": "/images/**",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+      },
+      {
+        "source": "/thumbnails/**",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+      },
+      {
+        "source": "/index.json",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" },
+          { "key": "Access-Control-Allow-Origin", "value": "*" }
+        ]
+      }
+    ]
+  }
+}

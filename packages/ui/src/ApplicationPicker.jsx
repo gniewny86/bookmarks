@@ -4,6 +4,7 @@ const APPLICATIONS = [
   { title: 'Bookmarks', path: '/bookmarks' },
   { title: 'Calendar', path: '/calendar' },
   { title: 'Passwords', path: '/passwords' },
+  { title: 'Gallery', path: '/gallery' },
 ]
 
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '')

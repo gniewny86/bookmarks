@@ -2,6 +2,7 @@ import BookmarksPage from '@bookmarks/app-bookmarks'
 import CalendarPage from '@bookmarks/app-calendar'
 import DbConnectPage from '@bookmarks/app-dbconnect'
 import PasswordsPage from '@bookmarks/app-passwords'
+import GalleryPage from '@bookmarks/app-gallery'
 
 /**
  * Module registry. Every module is reachable only through its URL,
@@ -12,6 +13,7 @@ const MODULES = {
   '/calendar': CalendarPage,
   '/dbconnect': DbConnectPage,
   '/passwords': PasswordsPage,
+  '/gallery': GalleryPage,
 }
 
 const DEFAULT_PATH = '/bookmarks'
@@ -60,6 +62,8 @@ export default function App() {
           <a href={`${BASE}/dbconnect`}>/dbconnect</a>
           {' · '}
           <a href={`${BASE}/passwords`}>/passwords</a>
+          {' · '}
+          <a href={`${BASE}/gallery`}>/gallery</a>
         </p>
       </div>
     )

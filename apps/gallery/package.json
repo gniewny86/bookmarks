@@ -1,0 +1,12 @@
+{
+  "name": "@bookmarks/app-gallery",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.js" },
+  "dependencies": {
+    "@bookmarks/assets": "*",
+    "@bookmarks/ui": "*",
+    "react": "^19.2.4"
+  }
+}

@@ -18,6 +18,7 @@
     "@bookmarks/app-bookmarks": "*",
     "@bookmarks/app-calendar": "*",
     "@bookmarks/app-dbconnect": "*",
+    "@bookmarks/app-gallery": "*",
     "@bookmarks/app-passwords": "*",
     "@bookmarks/assets": "*",
     "@bookmarks/ui": "*",

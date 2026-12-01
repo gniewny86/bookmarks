@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local gallery export and Firebase deployment cache
+gallery-public/
+.firebase/
