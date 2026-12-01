@@ -36,6 +36,19 @@ python3 scripts/update-gallery-locations.py
   powinno uwzględniać pełną nazwę, datę i slug.
 - Przy braku lokalizacji zapisuj `locationName: null` i pokazuj samą datę,
   bez tekstu „Unknown location”.
+- Ręcznie wskazane lokalizacje dla źródła i daty zapisuj w
+  `apps/gallery/src/lib/location-overrides.json`. Stosuje je generator paczki
+  oraz `scripts/update-gallery-locations.py`; nie zgaduj dat przy braku albumu.
+- Dla Instagrama importuj lokalizację z sekcji `Place` w oryginalnym
+  `your_instagram_activity/media/posts.html`, nie z OCR. Przypisuj ją wszystkim
+  zdjęciom danego posta, dopasowując zawartość plików po SHA-256 i weryfikując datę.
+  Nie dopasowuj wyłącznie po dacie: tego samego dnia mogą być posty z różnych miejsc.
+  Przy braku `Place` nie zgaduj lokalizacji na podstawie innych postów.
+- Aliasy nazw eksportu Instagrama są zapisane w
+  `apps/gallery/src/lib/instagram-location-slugs.json`; pełne nazwy polskie
+  pozostają we wspólnym `location-names.json`. Import nie zmienia nazw ani ścieżek
+  istniejących zdjęć. Dla nowych paczek podaj `--instagram-export` generatorowi,
+  aby nie zgubić metadanych lokalizacji.
 - Podpis albumu ma format `YYYY-MM-DD Lokalizacja`. Jeden dzień to jeden stos
   zdjęć; zdjęcia z tagiem lokalizacji są pierwsze w kolejności danego dnia.
 - Facebook jest nad Instagramem. Na desktopie pokazuj sześć stosów w rzędzie,
@@ -64,6 +77,24 @@ Original formats are retained; JPEG thumbnails have a maximum dimension of 640 p
 Original image metadata is retained; thumbnails have no copied EXIF/GPS metadata.
 
 ## Asset hosting
+
+### Uzupełnianie lokalizacji istniejących zdjęć Instagrama
+
+```sh
+# Najpierw odczyt i podgląd lokalizacji (bez zapisu):
+python3 scripts/import_instagram_locations.py --export "/ścieżka/do/eksportu"
+# Następnie aktualizacja indeksu poza repozytorium (bez publikacji):
+python3 scripts/import_instagram_locations.py --export "/ścieżka/do/eksportu" --write
+```
+
+W generatorze nowej paczki:
+
+```sh
+python3 scripts/prepare-gallery.py --instagram-export "/ścieżka/do/eksportu"
+```
+
+Aktualizacja lokalnego indeksu nie zmienia indeksu online. Publikacja metadanych
+na Firebase Hosting wymaga osobnej zgody użytkownika.
 
 Live at `https://bookmarks-cce91-gallery.web.app/`.
 This is a separate, public asset site, not a deployment of the main app.

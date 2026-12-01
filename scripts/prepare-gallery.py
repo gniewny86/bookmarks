@@ -11,10 +11,14 @@ import re
 import shutil
 import subprocess
 import tempfile
+from import_instagram_locations import export_locations, slugify
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCATION_NAMES = json.loads(
     (ROOT / "apps/gallery/src/lib/location-names.json").read_text()
+)
+LOCATION_OVERRIDES = json.loads(
+    (ROOT / "apps/gallery/src/lib/location-overrides.json").read_text()
 )
 PATTERN = re.compile(
     r"^(ig|fb)_backup_(\d{4}-\d{2}-\d{2})_(\d+)(?:_(.+))?\.(jpg|jpeg|avif|png)$"
@@ -25,11 +29,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--downloads", type=Path, default=Path.home() / "Downloads")
     parser.add_argument("--output", type=Path, default=ROOT.parent / "gallery-hosting")
+    parser.add_argument("--instagram-export", type=Path, help="Original Instagram export folder, including posts.html")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.exists():
         raise SystemExit(f"Output already exists; choose a fresh --output directory: {output}")
 
+    instagram_metadata = export_locations(args.instagram_export)[0] if args.instagram_export else {}
+    instagram_aliases = json.loads(
+        (ROOT / "apps/gallery/src/lib/instagram-location-slugs.json").read_text()
+    )
     records = []
     for platform, source in (("instagram", "ig"), ("facebook", "fb")):
         folder = args.downloads / f"{source}_backup"
@@ -60,6 +69,27 @@ def main():
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 "_input": str(path),
             })
+            if source == "ig" and args.instagram_export:
+                record = records[-1]
+                metadata = instagram_metadata.get(record["sha256"])
+                if metadata is None or metadata["date"] != record["date"]:
+                    raise SystemExit(f"Cannot safely match Instagram export: {path}")
+                place = metadata["place"]
+                if place:
+                    slug = instagram_aliases.get(place, slugify(place))
+                    if slug not in LOCATION_NAMES:
+                        raise SystemExit(f"Add Polish name for {place!r}: {slug}")
+                    record.update(
+                        locationSlug=slug, locationName=LOCATION_NAMES[slug],
+                        locationSource="instagram-export",
+                    )
+    for record in records:
+        override = LOCATION_OVERRIDES.get(record["source"], {}).get(record["date"])
+        if override:
+            record.update(
+                locationSlug=override, locationName=LOCATION_NAMES[override],
+                locationSource="manual",
+            )
     if len({r["id"] for r in records}) != len(records):
         raise SystemExit("Duplicate image IDs")
     if not records:

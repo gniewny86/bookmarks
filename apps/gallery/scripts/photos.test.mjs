@@ -61,6 +61,7 @@ test('current prepared index parses without losing Facebook photos', { skip: !ex
   assert.equal(instagram.length, data.photos.filter((p) => p.source === 'instagram').length)
   assert.ok(instagram.length > 0)
   assert.ok(instagram.every((p) => p.imageUrl.includes('/images/ig/')))
+  assert.ok(instagram.filter((p) => p.locationSlug).every((p) => p.locationName))
 })
 
 test('Instagram validates its own image paths and ignores Facebook photos', () => {
@@ -70,5 +71,9 @@ test('Instagram validates its own image paths and ignores Facebook photos', () =
     filename, image: `images/ig/${filename}`, thumbnail: `thumbnails/ig/${filename}`,
   }
   assert.equal(instagramPhotos({ photos: [photo('2026-01-01', 1), instagram] }).length, 1)
+  const [withLocation] = instagramPhotos({ photos: [{
+    ...instagram, locationSlug: 'jezioro-goczalkowickie', locationName: 'Jezioro Goczałkowickie',
+  }] })
+  assert.equal(withLocation.locationName, 'Jezioro Goczałkowickie')
   assert.throws(() => instagramPhotos({ photos: [{ ...instagram, image: `images/fb/${filename}` }] }))
 })
